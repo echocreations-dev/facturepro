@@ -105,16 +105,7 @@ export default function Home(){
    const clone=source.cloneNode(true) as HTMLElement;
    clone.className="print-copy";
    clone.removeAttribute("aria-hidden");
-   clone.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>("input,textarea,select").forEach(field=>{
-    let value=field instanceof HTMLSelectElement?(field.selectedOptions[0]?.textContent||""):field.value;
-    if(field instanceof HTMLInputElement&&field.type==="date"&&value){const [y,m,d]=value.split("-");if(y&&m&&d)value=`${d}/${m}/${y}`}
-    const span=document.createElement("span");
-    span.className=`${field.className} print-field-value`;
-    span.textContent=value;
-    const style=getComputedStyle(field);
-    span.style.cssText=`display:${field instanceof HTMLTextAreaElement?"block":style.display};min-height:${style.minHeight};font:${style.font};line-height:${style.lineHeight};text-align:${style.textAlign};white-space:pre-wrap;overflow-wrap:anywhere;`;
-    field.replaceWith(span);
-   });
+   flattenFields(clone);
    document.body.appendChild(clone);
    printCopy=clone;
   };
@@ -181,23 +172,35 @@ export default function Home(){
  const patch=(p:Partial<Invoice>)=>setDraft(x=>({...x,...p}));
  const updateLine=(id:string,p:Partial<Line>)=>patch({lines:draft.lines.map(l=>l.id===id?{...l,...p}:l)});
 
- const printInvoice=()=>{
+ const printInvoice=async()=>{
   const src=pdfRoot.current;
   if(!src){void document.fonts.ready.then(()=>window.print());return}
   setToast("Génération du PDF en cours…");
-  import("html2canvas").then(({default:html2canvas})=>
-   import("jspdf").then(({default:jsPDF})=>{
-    const sheets=src.querySelectorAll<HTMLElement>(".invoice-sheet");
-    const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-    const tasks=[...sheets].reduce((p,sheet,i)=>p.then(()=>
-     html2canvas(sheet,{scale:3,useCORS:true,backgroundColor:"#fff"}).then(canvas=>{
-      if(i>0)pdf.addPage();
-      pdf.addImage(canvas.toDataURL("image/jpeg",0.97),"JPEG",0,0,210,297);
-     })
-    ),Promise.resolve());
-    tasks.then(()=>{pdf.save(`facture-${draft.number||"proforma"}.pdf`);setToast("PDF téléchargé ✓")});
-   })
-  );
+  const exportRoot=src.cloneNode(true) as HTMLElement;
+  exportRoot.removeAttribute("aria-hidden");
+  flattenFields(exportRoot);
+  document.body.classList.add("exporting");
+  document.body.appendChild(exportRoot);
+  try{
+   await document.fonts.ready;
+   const {default:html2canvas}=await import("html2canvas");
+   const {default:jsPDF}=await import("jspdf");
+   const sheets=[...exportRoot.querySelectorAll<HTMLElement>(".invoice-sheet")];
+   const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+   for(const [i,sheet] of sheets.entries()){
+    const canvas=await html2canvas(sheet,{scale:3,useCORS:true,backgroundColor:"#fff"});
+    if(i>0)pdf.addPage();
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.97),"JPEG",0,0,210,297);
+   }
+   pdf.save(`facture-${draft.number||"proforma"}.pdf`);
+   setToast("PDF téléchargé ✓");
+  }catch(e){
+   console.error("PDF export failed",e);
+   setToast("Échec de la génération du PDF.");
+  }finally{
+   exportRoot.remove();
+   document.body.classList.remove("exporting");
+  }
  };
 
  const nav=[{id:"dashboard",name:"Tableau de bord",icon:LayoutDashboard},{id:"invoices",name:"Factures",icon:FileText},{id:"clients",name:"Clients",icon:Users},{id:"company",name:"Entreprise",icon:Building2}];
@@ -309,8 +312,23 @@ function makePages(lines:Line[]){
  return out;
 }
 
-function InlineValue({value,onChange,type="text",className=""}:{value:string|number;onChange?:(value:string)=>void;type?:string;className?:string}){
- return <input className={`paper-edit-input ${className}`} type={type} value={value??""} readOnly={!onChange} onChange={e=>onChange?.(e.target.value)}/>;
+function InlineValue({value,onChange,type="text",className="",dataMoney}:{value:string|number;onChange?:(value:string)=>void;type?:string;className?:string;dataMoney?:boolean}){
+ return <input className={`paper-edit-input ${className}`} type={type} value={value??""} data-money={dataMoney?"true":undefined} readOnly={!onChange} onChange={e=>onChange?.(e.target.value)}/>;
+}
+
+/* Transforme les champs éditables en texte figé pour l'impression et l'export PDF. */
+function flattenFields(root:HTMLElement){
+ root.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>("input,textarea,select").forEach(field=>{
+  let value=field instanceof HTMLSelectElement?(field.selectedOptions[0]?.textContent||""):field.value;
+  if(field instanceof HTMLInputElement&&field.type==="date"&&value){const [y,m,d]=value.split("-");if(y&&m&&d)value=`${d}/${m}/${y}`}
+  if(field instanceof HTMLInputElement&&field.dataset.money)value=new Intl.NumberFormat("fr-DZ",{maximumFractionDigits:2}).format(Number(value)||0);
+  const span=document.createElement("span");
+  span.className=`${field.className} print-field-value`;
+  span.textContent=value;
+  const style=getComputedStyle(field);
+  span.style.cssText=`display:${field instanceof HTMLTextAreaElement?"block":style.display};min-height:${style.minHeight};font:${style.font};line-height:${style.lineHeight};text-align:${style.textAlign};white-space:pre-wrap;overflow-wrap:anywhere;`;
+  field.replaceWith(span);
+ });
 }
 
 function InvoicePages({company,invoice,pages,subtotal,discountAmount,vatAmount,total,onLogoClick,onInvoiceChange,onCompanyChange,onLineChange}:{company:Company;invoice:Invoice;pages:{lines:Line[];first:boolean;last:boolean}[];subtotal:number;discountAmount:number;vatAmount:number;total:number;onLogoClick?:()=>void;onInvoiceChange?:(p:Partial<Invoice>)=>void;onCompanyChange?:(p:Partial<Company>)=>void;onLineChange?:(id:string,p:Partial<Line>)=>void}){
@@ -335,17 +353,17 @@ function InvoicePages({company,invoice,pages,subtotal,discountAmount,vatAmount,t
        <b className="party-label">FOURNISSEUR</b>
        <InlineValue className="party-name-edit" value={company.name} onChange={onCompanyChange?v=>onCompanyChange({name:v}):undefined}/>
        <InlineValue value={company.address} onChange={onCompanyChange?v=>onCompanyChange({address:v}):undefined}/>
-       <span>Tél : <InlineValue value={company.phone} onChange={onCompanyChange?v=>onCompanyChange({phone:v}):undefined}/> · <InlineValue value={company.email} onChange={onCompanyChange?v=>onCompanyChange({email:v}):undefined}/></span>
-       <span>Web : <InlineValue value={company.website} onChange={onCompanyChange?v=>onCompanyChange({website:v}):undefined}/></span>
-       <span>RC : <InlineValue value={company.rc} onChange={onCompanyChange?v=>onCompanyChange({rc:v}):undefined}/> · NIF : <InlineValue value={company.nif} onChange={onCompanyChange?v=>onCompanyChange({nif:v}):undefined}/></span>
-       <span>NIS : <InlineValue value={company.nis} onChange={onCompanyChange?v=>onCompanyChange({nis:v}):undefined}/> · AI : <InlineValue value={company.ai} onChange={onCompanyChange?v=>onCompanyChange({ai:v}):undefined}/></span>
+       <span data-empty={!company.phone&&!company.email?"true":undefined}>Tél : <InlineValue value={company.phone} onChange={onCompanyChange?v=>onCompanyChange({phone:v}):undefined}/> · <InlineValue value={company.email} onChange={onCompanyChange?v=>onCompanyChange({email:v}):undefined}/></span>
+       <span data-empty={!company.website?"true":undefined}>Web : <InlineValue value={company.website} onChange={onCompanyChange?v=>onCompanyChange({website:v}):undefined}/></span>
+       <span data-empty={!company.rc&&!company.nif?"true":undefined}>RC : <InlineValue value={company.rc} onChange={onCompanyChange?v=>onCompanyChange({rc:v}):undefined}/> · NIF : <InlineValue value={company.nif} onChange={onCompanyChange?v=>onCompanyChange({nif:v}):undefined}/></span>
+       <span data-empty={!company.nis&&!company.ai?"true":undefined}>NIS : <InlineValue value={company.nis} onChange={onCompanyChange?v=>onCompanyChange({nis:v}):undefined}/> · AI : <InlineValue value={company.ai} onChange={onCompanyChange?v=>onCompanyChange({ai:v}):undefined}/></span>
       </div>
       <div>
        <b className="party-label">CLIENT</b>
        <InlineValue className="party-name-edit" value={invoice.clientName||"Nom du client"} onChange={onInvoiceChange?v=>onInvoiceChange({clientName:v}):undefined}/>
        <InlineValue value={invoice.clientAddress||"Adresse du client"} onChange={onInvoiceChange?v=>onInvoiceChange({clientAddress:v}):undefined}/>
-       <span>Tél : <InlineValue value={invoice.clientPhone} onChange={onInvoiceChange?v=>onInvoiceChange({clientPhone:v}):undefined}/></span>
-       <span>RC : <InlineValue value={invoice.clientRC} onChange={onInvoiceChange?v=>onInvoiceChange({clientRC:v}):undefined}/> · NIF : <InlineValue value={invoice.clientNIF} onChange={onInvoiceChange?v=>onInvoiceChange({clientNIF:v}):undefined}/></span>
+       <span data-empty={!invoice.clientPhone?"true":undefined}>Tél : <InlineValue value={invoice.clientPhone} onChange={onInvoiceChange?v=>onInvoiceChange({clientPhone:v}):undefined}/></span>
+       <span data-empty={!invoice.clientRC&&!invoice.clientNIF?"true":undefined}>RC : <InlineValue value={invoice.clientRC} onChange={onInvoiceChange?v=>onInvoiceChange({clientRC:v}):undefined}/> · NIF : <InlineValue value={invoice.clientNIF} onChange={onInvoiceChange?v=>onInvoiceChange({clientNIF:v}):undefined}/></span>
       </div>
      </div>
      <div className="paper-meta">
@@ -367,7 +385,7 @@ function InvoicePages({company,invoice,pages,subtotal,discountAmount,vatAmount,t
         <td data-label="Référence"><InlineValue value={l.reference||"—"} onChange={onLineChange?v=>onLineChange(l.id,{reference:v}):undefined}/></td>
         <td data-label="Désignation"><InlineValue className="line-description-edit" value={l.description||"—"} onChange={onLineChange?v=>onLineChange(l.id,{description:v}):undefined}/><InlineValue className="line-subtitle-edit" value={l.subtitle||""} onChange={onLineChange?v=>onLineChange(l.id,{subtitle:v}):undefined}/></td>
         <td><InlineValue type="number" value={l.quantity} onChange={onLineChange?v=>onLineChange(l.id,{quantity:Number(v)||0}):undefined}/></td>
-        <td><InlineValue type="number" value={l.price} onChange={onLineChange?v=>onLineChange(l.id,{price:Number(v)||0}):undefined}/></td>
+        <td><InlineValue type="number" dataMoney value={l.price} onChange={onLineChange?v=>onLineChange(l.id,{price:Number(v)||0}):undefined}/></td>
         <td>{money(l.price*l.quantity,invoice.currency)}</td>
        </tr>;
       })}
@@ -377,7 +395,7 @@ function InvoicePages({company,invoice,pages,subtotal,discountAmount,vatAmount,t
     {page.last&&<>
      <div className="paper-sums">
       <div><span>TOTAL HT</span><b>{money(subtotal,invoice.currency)}</b></div>
-      <div><span>REMISE {onInvoiceChange&&<><select className="paper-edit-select" value={invoice.discountMode} onChange={e=>onInvoiceChange({discountMode:e.target.value as "percent"|"amount"})}><option value="percent">%</option><option value="amount">{invoice.currency}</option></select><InlineValue type="number" value={invoice.discount} onChange={v=>onInvoiceChange({discount:Number(v)||0})}/></>}</span><b>- {money(discountAmount,invoice.currency)}</b></div>
+      {(discountAmount>0||Number(invoice.discount)>0)&&<div><span>REMISE {onInvoiceChange&&<><select className="paper-edit-select" value={invoice.discountMode} onChange={e=>onInvoiceChange({discountMode:e.target.value as "percent"|"amount"})}><option value="percent">%</option><option value="amount">{invoice.currency}</option></select><InlineValue type="number" value={invoice.discount} onChange={v=>onInvoiceChange({discount:Number(v)||0})}/></>}</span><b>- {money(discountAmount,invoice.currency)}</b></div>}
       <div><span>TVA ({onInvoiceChange?<InlineValue type="number" value={invoice.vat} onChange={v=>onInvoiceChange({vat:Number(v)||0})}/>:invoice.vat}%)</span><b>{money(vatAmount,invoice.currency)}</b></div>
       <div className="paper-grand"><span>TOTAL TTC</span><b>{money(total,invoice.currency)}</b></div>
      </div>
@@ -390,7 +408,7 @@ function InvoicePages({company,invoice,pages,subtotal,discountAmount,vatAmount,t
      <div className="footer-remarks">
       <b>REMARQUES & CONDITIONS</b>
       <textarea className="paper-edit-input footer-notes-edit" value={invoice.notes||""} readOnly={!onInvoiceChange} onChange={e=>onInvoiceChange?.({notes:e.target.value})}/>
-      <b className="rib-label">RIB : <InlineValue value={company.rib||"À renseigner"} onChange={onCompanyChange?v=>onCompanyChange({rib:v}):undefined}/></b>
+      <b className="rib-label" data-empty={!company.rib?"true":undefined}>RIB : <InlineValue value={company.rib||"À renseigner"} onChange={onCompanyChange?v=>onCompanyChange({rib:v}):undefined}/></b>
      </div>
      <div className="footer-signature"><b>Cachet et signature</b><div className="signature-box"/></div>
      <div className="footer-contact">{[company.phone,company.email,company.website].filter(Boolean).join("   ·   ")}</div>

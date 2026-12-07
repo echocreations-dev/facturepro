@@ -37,41 +37,65 @@
 @media(max-width:850px){.editor-layout.with-preview{grid-template-columns:minmax(0,1fr)}.preview-column{position:static;max-height:none;overflow:visible;order:-1}.invoice-sheet{margin-inline:auto}}
 @media(max-width:640px){.content-wrap{padding-inline:10px}.editor-layout.with-preview{gap:14px}.invoice-pages{gap:12px}.invoice-sheet{aspect-ratio:210/297;min-height:0;height:auto;overflow:visible;padding:16px 12px;font-size:10px}.sheet-content{height:auto;min-height:100%;flex:1}.paper-head{align-items:flex-start;gap:8px}.paper-logo{max-width:60%;min-width:0;flex-wrap:wrap}.paper-logo img,.paper-logo-mark{width:36px;height:36px;flex:none}.paper-title h2{font-size:19px}.paper-number-edit{min-width:0;max-width:135px;padding:5px 7px;font-size:8px}.paper-rule{margin:10px 0 12px}.paper-parties{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}.paper-parties>div+div{border-left:0;border-top:1px solid #dedbd7;padding:8px 0 0}.paper-parties>div{font-size:9px;overflow-wrap:anywhere}.paper-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-bottom:12px;padding:6px 2px}.paper-meta div{padding:5px 2px;border-right:1px solid #e6e3df}.paper-meta div:nth-child(2){border-right:0}.paper-meta div:nth-child(3){border-top:1px solid #e6e3df}.paper-meta div:last-child{border-top:1px solid #e6e3df}.paper-meta small{font-size:7px}.paper-meta .paper-edit-input{font-size:9px}.table-caption{font-size:8px;margin-top:4px}.paper-table{display:block;width:100%;table-layout:auto;margin:0}.paper-table thead{display:none}.paper-table tbody{display:grid;gap:8px}.paper-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #e3e1dd;border-radius:7px;padding:7px 8px;background:#fff!important;break-inside:avoid}.paper-table tbody td{display:block;min-width:0;padding:5px 4px!important;border:0!important;text-align:left!important;font-size:10px!important;overflow-wrap:anywhere}.paper-table tbody td::before{content:attr(data-label);display:block;margin-bottom:3px;color:#7d858c;font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.25px}.paper-table tbody td:nth-child(1){grid-column:1/-1;text-align:right!important;padding:0 2px 3px!important;color:#bf551a;font-weight:700}.paper-table tbody td:nth-child(1)::before{display:none}.paper-table tbody td:nth-child(3){grid-column:1/-1}.paper-table td .paper-edit-input{font-size:10px!important;white-space:normal}.paper-table .line-subtitle-edit{font-size:8px!important}.paper-sums{width:100%;margin:10px 0 12px}.paper-sums div{font-size:9px;padding:8px}.paper-sums div span{width:54%}.amount-words{font-size:9px}.paper-footer{grid-template-columns:minmax(0,1fr);gap:9px}.footer-contact{grid-column:1}.footer-notes-edit{min-height:55px}.last-page-spacer{min-height:10px}.preview-caption{flex-wrap:wrap}.title-actions{flex-wrap:wrap}.title-actions .button{flex:1;min-width:115px}}
 .print-copy{display:none}
-@media print{@page{size:A4 portrait;margin:15mm}html,body,#root{width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.sidebar,.topbar,.main-area,.toast,.pdf-source,.print-copy~*{display:none!important}.print-copy{display:block!important;position:static!important;width:180mm!important;margin:0!important;padding:0!important;overflow:visible!important;z-index:auto!important;color:#17212b!important;background:#fff!important;font-family:Inter,Arial,sans-serif!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.print-copy .invoice-pages{display:block!important;width:180mm!important;max-width:none!important;gap:0!important;overflow:visible!important}.print-copy .invoice-sheet{display:block!important;box-sizing:border-box!important;width:180mm!important;height:267mm!important;min-height:267mm!important;max-width:none!important;aspect-ratio:auto!important;overflow:hidden!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important;background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.print-copy .invoice-sheet:last-child{break-after:auto!important;page-break-after:auto!important}.print-copy .sheet-content{height:100%!important;display:flex!important;flex-direction:column!important}.print-copy .last-page-spacer{flex:1 1 auto!important;min-height:6mm!important}.print-copy .paper-footer{margin-top:auto!important;break-inside:avoid!important;page-break-inside:avoid!important}.print-copy .paper-table,.print-copy .paper-table tr,.print-copy .paper-sums,.print-copy .paper-head,.print-copy .paper-parties,.print-copy .paper-meta,.print-copy .amount-words{break-inside:avoid!important;page-break-inside:avoid!important}.print-copy .paper-table{display:table!important;width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}.print-copy .paper-table thead{display:table-header-group!important}.print-copy .paper-table tbody{display:table-row-group!important}.print-copy .paper-table tr{display:table-row!important}.print-copy .paper-table th{display:table-cell!important;background:#20272d!important;color:#fff!important;font-size:8pt!important;padding:7px 4px!important}.print-copy .paper-table td{display:table-cell!important;border-bottom:1px solid #deddda!important;font-size:8pt!important;padding:7px 4px!important}.print-copy .paper-table td::before{display:none!important;content:none!important}.print-copy .paper-table td:nth-child(3){grid-column:auto!important;text-align:left!important}.print-copy .paper-table tbody tr{border:0!important;border-radius:0!important;padding:0!important}.print-copy .paper-table tbody td:nth-child(1){grid-column:auto!important;text-align:center!important;padding:7px 4px!important}.print-copy .paper-table tbody td:nth-child(1)::before{display:none!important}.print-copy .paper-edit-input{border:0!important;background:transparent!important;box-shadow:none!important;appearance:none!important}.print-copy .paper-title h2{font-size:22pt!important}.print-copy .paper-parties{grid-template-columns:1fr 1fr!important}.print-copy .paper-parties>div+div{border-left:1px solid #dedbd7!important;border-top:0!important;padding:0 0 0 5mm!important}.print-copy .paper-meta{grid-template-columns:1fr 1.2fr .7fr 1.3fr!important}.print-copy .paper-meta div{border-top:0!important}.print-copy .paper-sums{width:52%!important}.print-copy .paper-footer{grid-template-columns:1fr .7fr!important}.print-copy .footer-contact{grid-column:1/-1!important}.print-copy .logo-dropzone{display:none!important}.print-copy .print-field-value{color:#111!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}}
-
-/* Keep the invoice footer anchored to the bottom edge of each printed A4 sheet. */
-@media print {
-  @page { size: A4 portrait; margin: 0; }
-  .print-copy { width: 210mm !important; }
-  .print-copy .invoice-pages { width: 210mm !important; max-width: none !important; }
-  .print-copy .invoice-sheet {
-    display: flex !important;
-    flex-direction: column !important;
-    box-sizing: border-box !important;
-    width: 210mm !important;
-    height: 297mm !important;
-    min-height: 297mm !important;
-    padding: 12mm !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    break-after: auto !important;
-    page-break-after: auto !important;
-  }
-  .print-copy .invoice-sheet + .invoice-sheet {
-    break-before: page !important;
-    page-break-before: always !important;
-  }
-  .print-copy .sheet-content {
-    display: flex !important;
-    flex: 1 1 auto !important;
-    flex-direction: column !important;
-    height: auto !important;
-    min-height: 0 !important;
-  }
-  .print-copy .paper-footer {
-    flex: none !important;
-    margin-top: auto !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
+/* PRINT-BLOCK */
+/* ===== Impression navigateur (« Imprimer A4 ») : une feuille A4 par page, sans page blanche ===== */
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body,#root{margin:0!important;padding:0!important;width:auto!important;height:auto!important;background:#fff!important;color:#111!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .app-shell,.main-area,.content-wrap,.editor-layout,.preview-column{display:none!important}
+ .sidebar,.topbar,.toast,.modal-backdrop,.pdf-source,.print-copy~*{display:none!important}
+ .print-copy{display:block!important;position:static!important;width:210mm!important;margin:0!important;padding:0!important;overflow:visible!important;z-index:auto!important;background:#fff!important;color:#17212b!important;font-family:Inter,Arial,sans-serif!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .print-copy .invoice-pages{display:block!important;width:210mm!important;max-width:none!important;gap:0!important;overflow:visible!important}
+ .print-copy .invoice-sheet{display:block!important;box-sizing:border-box!important;width:210mm!important;height:295mm!important;min-height:0!important;max-width:none!important;aspect-ratio:auto!important;overflow:hidden!important;padding:12mm 14mm 10mm!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;font-size:11px!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .print-copy .invoice-sheet:last-child{break-after:auto!important;page-break-after:auto!important}
+ .print-copy .sheet-content{display:flex!important;flex-direction:column!important;height:100%!important;min-height:100%!important}
+ .print-copy .last-page-spacer{flex:1 1 auto!important;min-height:6mm!important}
+ .print-copy .paper-footer{margin-top:auto!important;display:grid!important;grid-template-columns:1.6fr .8fr!important;gap:3mm 6mm!important;font-size:7pt!important;padding-top:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .print-copy .paper-head{align-items:center!important;gap:10mm!important;break-inside:avoid!important}
+ .print-copy .paper-title h2{font-size:22pt!important}
+ .print-copy .paper-rule{margin:5mm 0 6mm!important}
+ .print-copy .paper-parties{gap:9mm!important;margin-bottom:6mm!important;grid-template-columns:1fr 1fr!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .print-copy .paper-parties>div{gap:1.4mm!important;font-size:8.5pt!important;line-height:1.4!important;border-top:0!important;padding:0!important}
+ .print-copy .paper-parties>div+div{border-left:1px solid #dedbd7!important;padding-left:6mm!important}
+ .print-copy .party-label{font-size:8.5pt!important}
+ .print-copy .seller-name,.print-copy .client-name{font-size:11pt!important}
+ .print-copy .paper-meta{grid-template-columns:1fr 1.2fr .7fr 1.3fr!important;margin-bottom:7mm!important;padding:2.5mm 1mm!important;background:#fafaf9!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .print-copy .paper-meta small{font-size:6.5pt!important}
+ .print-copy .table-caption{margin-bottom:2mm!important;font-size:8.5pt!important}
+ .print-copy .paper-table{display:table!important;width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;margin-bottom:5mm!important}
+ .print-copy .paper-table thead{display:table-header-group!important}
+ .print-copy .paper-table tbody{display:table-row-group!important}
+ .print-copy .paper-table tr{display:table-row!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .print-copy .paper-table th{display:table-cell!important;background:#20272d!important;color:#fff!important;font-size:8pt!important;padding:2.4mm 1.5mm!important;letter-spacing:.2px!important}
+ .print-copy .paper-table td{display:table-cell!important;background:#fff!important;border-bottom:1px solid #e2e0dc!important;font-size:8.5pt!important;padding:2.2mm 1.5mm!important;text-align:center!important;vertical-align:middle!important}
+ .print-copy .paper-table tbody tr:nth-child(even) td{background:#f8f7f5!important}
+ .print-copy .paper-table tbody tr{border:0!important;border-radius:0!important;padding:0!important;background:transparent!important}
+ .print-copy .paper-table td:nth-child(3){text-align:left!important}
+ .print-copy .paper-table td:nth-child(6){text-align:right!important;font-weight:700!important}
+ .print-copy .paper-table tbody td:nth-child(1){grid-column:auto!important;text-align:center!important;padding:2.2mm 1.5mm!important;color:inherit!important;font-weight:400!important}
+ .print-copy .paper-table td::before,.print-copy .paper-table tbody td::before{display:none!important;content:none!important}
+ .print-copy .line-subtitle-edit{font-size:7pt!important;color:#72797f!important}
+ .print-copy .paper-sums{width:46%!important;margin:0 0 4mm auto!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .print-copy .paper-sums div{font-size:8.5pt!important;padding:2.2mm 2.5mm!important}
+ .print-copy .amount-words{font-size:8.5pt!important;padding:2.5mm 3mm!important;margin-bottom:4mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .print-copy .footer-notes-edit{min-height:10mm!important;font-size:7pt!important}
+ .print-copy .footer-contact{grid-column:1/-1!important;font-size:7pt!important;padding:2.4mm 3mm!important}
+ .print-copy .signature-box{height:14mm!important}
+ .print-copy .paper-edit-input{border:0!important;border-bottom:0!important;background:transparent!important;box-shadow:none!important;appearance:none!important}
+ .print-copy .logo-dropzone{display:none!important}
+ .print-copy [data-empty="true"]{display:none!important}
 }
+/* Le même nettoyage sert à l'export PDF (html2canvas), qui lit la source hors écran. */
+body.exporting .pdf-source [data-empty="true"]{display:none!important}
+body.exporting .pdf-source .logo-dropzone{display:none!important}
+@media print{
+ .print-copy .paper-edit-input.paper-number-edit{display:block!important;margin:7px 0 0 auto!important;min-width:130px!important;padding:6px 12px!important;background:#e26220!important;color:#fff!important;font-weight:700!important;text-align:center!important}
+ .print-copy .paper-parties>div:first-child{border-left:0!important;padding-left:0!important}
+ .print-copy .paper-parties>div+div{border-left:1px solid #dedbd7!important;padding-left:6mm!important}
+ .print-copy .paper-table td:nth-child(4),.print-copy .paper-table td:nth-child(4) .print-field-value{color:#20272d!important;font-weight:600!important}
+}
+/* Aligne le n° de document et la colonne Qté sur la version imprimée. */
+.paper-title h2{margin-bottom:2px}
+.paper-number-edit{margin:12px 0 0 auto}
+body.exporting .pdf-source .paper-table td:nth-child(4){color:#20272d!important;font-weight:600!important}
+.paper-title h2{line-height:1.15;padding-bottom:6px}
