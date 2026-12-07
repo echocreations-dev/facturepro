@@ -1,7 +1,10 @@
 -- TOM MACHINE / Proforma Studio — schema Supabase (PostgreSQL)
 -- Colle ce fichier dans Supabase → SQL Editor → New query → Run.
 
-create type if not exists user_role as enum ('user', 'admin');
+do $$ begin
+  create type user_role as enum ('user', 'admin');
+exception when duplicate_object then null;
+end $$;
 
 create table if not exists users (
   id serial primary key,

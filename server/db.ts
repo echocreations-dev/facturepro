@@ -10,7 +10,7 @@ let _db: Db | null = null;
 let _client: ReturnType<typeof postgres> | null = null;
 
 function createDb(): Db | null {
-  const url = process.env.DATABASE_URL;
+  const url = ENV.databaseUrl;
   if (!url) return null;
   // Supabase's connection pooler (pgbouncer) does not support prepared
   // statements, so they are disabled. `max: 5` keeps serverless instances light.
@@ -20,7 +20,7 @@ function createDb(): Db | null {
 
 export function getDb(): Db {
   if (!_db) _db = createDb();
-  if (!_db) throw new Error("Database is not available: set DATABASE_URL");
+  if (!_db) throw new Error("Database is not available: set DATABASE_URL or POSTGRES_URL");
   return _db;
 }
 
