@@ -21,7 +21,8 @@
 Vercel exécute `pnpm build:vercel` :
 
 - `vite build` → client statique dans `dist/public`
-- `esbuild server/vercel-entry.ts` → fonction serverless `api/index.js` (Express + tRPC)
+- `api/index.ts` (commité) est compilé par Vercel en fonction serverless (Express + tRPC).
+  Un fichier `api/index.js` généré pendant le build n'est **pas** détecté : l'entrée doit rester dans le dépôt.
 
 Le client et l'API sont servis sur le même domaine : les appels `/api/trpc` et `/api/platform/config.js` fonctionnent sans CORS.
 
