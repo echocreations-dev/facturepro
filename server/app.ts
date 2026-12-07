@@ -1,6 +1,5 @@
 import express, { type Express } from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./_core/oauth";
 import { publicPlatformScript } from "./_core/publicConfig";
 import { appRouter } from "./routers";
 import { createContext } from "./_core/context";
@@ -22,7 +21,6 @@ export function createApp(): Express {
       .type("application/javascript")
       .send(publicPlatformScript());
   });
-  registerOAuthRoutes(app);
   // tRPC API
   app.use(
     "/api/trpc",
