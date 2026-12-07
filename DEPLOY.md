@@ -29,7 +29,26 @@ Le client et l'API sont servis sur le même domaine : les appels `/api/trpc` et 
 - `https://<ton-projet>.vercel.app/api/health` → `{"status":"ok"}`
 - Ouvre l'application : la sauvegarde doit fonctionner (elle écrit dans `proforma_workspace`).
 
-## 4. Développement local
+## 4. Si « No Production Deployment » s'affiche
+
+Cet écran veut dire qu'aucun déploiement de production n'a encore réussi (pas qu'il a échoué) :
+
+1. **Deployments** (menu de gauche) : regarde s'il existe un déploiement en `Error` et ouvre ses **Build Logs**.
+2. **Bannière « Confirm your identity »** en haut : le compte doit être vérifié avant de déployer. Termine la vérification, puis relance.
+3. **Settings → Git** : la production branch doit être `main`, et l'app GitHub de Vercel doit avoir accès au dépôt `echocreations-dev/facturepro`.
+4. **Settings → Build & Development Settings** : Root Directory = `.`, Build Command = `pnpm build:vercel`, Output Directory = `dist/public` (ou laisse `vercel.json` faire foi).
+5. **Settings → Environment Variables** : `DATABASE_URL` doit exister pour **Production** (pas seulement Preview).
+6. Puis **Deployments → ⋯ → Redeploy** en décochant le cache.
+
+Erreurs fréquentes :
+
+| Message | Cause | Correctif |
+| --- | --- | --- |
+| `ERR_PNPM_OUTDATED_LOCKFILE` | `package.json` et `pnpm-lock.yaml` désynchronisés | `pnpm install --lockfile-only` puis commit du lock |
+| `No Output Directory named "dist/public"` | le build a échoué avant | lire les logs du build |
+| `FUNCTION_INVOCATION_FAILED` sur `/api/*` | `DATABASE_URL` absent ou mauvais | ajouter/corriger la variable puis redéployer |
+
+## 5. Développement local
 
 ```bash
 cp .env.example .env      # puis mets ta chaîne Supabase
