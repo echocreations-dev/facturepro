@@ -21,8 +21,13 @@
 Vercel exécute `pnpm build:vercel` :
 
 - `vite build` → client statique dans `dist/public`
-- `api/index.ts` (commité) est compilé par Vercel en fonction serverless (Express + tRPC).
-  Un fichier `api/index.js` généré pendant le build n'est **pas** détecté : l'entrée doit rester dans le dépôt.
+- `api/index.js` (commité) → fonction serverless (Express + tRPC), générée depuis
+  `server/vercel-entry.ts` par `pnpm build:api`.
+
+> Vercel ne transforme en fonction que les fichiers **déjà présents dans `api/`** avant le build :
+> un fichier `api/index.js` créé pendant le build n'est jamais déployé, et un `api/index.ts`
+> isolé est transpilé sans ses imports (`ERR_MODULE_NOT_FOUND`). Le bundle `api/index.js` est donc
+> versionné : après toute modification du serveur, lance `pnpm build:api` et commite le fichier.
 
 Le client et l'API sont servis sur le même domaine : les appels `/api/trpc` et `/api/platform/config.js` fonctionnent sans CORS.
 
