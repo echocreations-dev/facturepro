@@ -14,7 +14,8 @@
 
 1. **Add New → Project → Import** le dépôt `echocreations-dev/facturepro`.
 2. Framework preset : **Other** (la configuration est dans `vercel.json`).
-3. **Environment Variables** : ajoute `DATABASE_URL` = la chaîne de connexion Supabase (Production + Preview).
+3. **Environment Variables** : ajoute `DATABASE_URL` = la chaîne de connexion Supabase (Production + Preview),
+   et `WORKSPACE_SAVE_KEY` = une clé longue et aléatoire (Production + Preview).
 4. Deploy.
 
 Vercel exécute `pnpm build:vercel` :
@@ -28,6 +29,14 @@ Le client et l'API sont servis sur le même domaine : les appels `/api/trpc` et 
 
 - `https://<ton-projet>.vercel.app/api/health` → `{"status":"ok"}`
 - Ouvre l'application : la sauvegarde doit fonctionner (elle écrit dans `proforma_workspace`).
+
+## Écriture protégée
+
+La lecture est publique, mais `workspace.save` exige la clé `WORKSPACE_SAVE_KEY` :
+
+- Première tentative d'enregistrement → une fenêtre demande la clé. Elle est mémorisée dans le navigateur (`localStorage`).
+- Si la variable est absente du serveur, l'enregistrement est refusé (fail closed) avec un message explicite.
+- Pour changer la clé : modifier la variable sur Vercel, redéployer, puis vider `proforma.saveKey` du navigateur (ou saisir la nouvelle clé quand elle est demandée).
 
 ## 4. Si « No Production Deployment » s'affiche
 
@@ -51,7 +60,7 @@ Erreurs fréquentes :
 ## 5. Développement local
 
 ```bash
-cp .env.example .env      # puis mets ta chaîne Supabase
+cp .env.example .env      # puis mets ta chaîne Supabase et WORKSPACE_SAVE_KEY
 pnpm install
 pnpm dev                  # http://localhost:3000
 ```

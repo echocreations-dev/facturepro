@@ -3,6 +3,8 @@ export const ENV = {
   get appId() { return process.env.MANUS_PROJECT_ID ?? ""; },
   get cookieSecret() { return process.env.MANUS_JWT_SECRET ?? ""; },
   get databaseUrl() { return process.env.DATABASE_URL || process.env.POSTGRES_URL || ""; },
+  // Shared secret required before the workspace can be overwritten.
+  get workspaceSaveKey() { return process.env.WORKSPACE_SAVE_KEY ?? ""; },
   get oAuthServerUrl() { return process.env.MANUS_OAUTH_API_URL ?? ""; },
   // Preserve the legacy hint when supplied; otherwise roles remain application data.
   get ownerOpenId() { return process.env.OWNER_OPEN_ID ?? ""; },
