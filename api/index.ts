@@ -1,7 +1,19 @@
-// Vercel serverless entry: files inside `api/` are detected at build time, so
-// this file must stay committed. A prebuilt `api/index.js` written by the build
-// command is never picked up as a Function.
-// The Express app is callable as the default handler (req, res, next).
-import { createApp } from "../server/app";
+// TEMPORARY diagnostic entry — replaced as soon as the bootstrap error is known.
+import type { Express } from "express";
 
-export default createApp();
+let appPromise: Promise<Express> | null = null;
+
+export default async function handler(req: any, res: any) {
+  try {
+    if (!appPromise) appPromise = import("../server/app").then(m => m.createApp());
+    const app = await appPromise;
+    return app(req, res);
+  } catch (error: any) {
+    console.error("API bootstrap failed", error);
+    res.status(500).json({
+      message: String(error?.message ?? error),
+      code: String(error?.code ?? ""),
+      stack: String(error?.stack ?? "").split("\n").slice(0, 8),
+    });
+  }
+}
