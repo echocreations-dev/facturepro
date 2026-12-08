@@ -295,7 +295,17 @@ var appRouter = router({
   }),
   workspace: router({
     load: publicProcedure.query(async () => {
-      const saved = await readWorkspace();
+      let saved;
+      try {
+        saved = await readWorkspace();
+      } catch (error) {
+        const cause = error.cause;
+        console.error("workspace.load failed", error);
+        throw new TRPCError3({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Lecture impossible : ${cause?.message ?? error.message}`
+        });
+      }
       if (!saved) return null;
       try {
         return JSON.parse(saved);

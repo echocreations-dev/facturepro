@@ -40,7 +40,17 @@ export const appRouter = router({
   }),
   workspace: router({
     load: publicProcedure.query(async () => {
-      const saved = await readWorkspace();
+      let saved: string | null;
+      try {
+        saved = await readWorkspace();
+      } catch (error) {
+        const cause = (error as { cause?: { message?: string } }).cause;
+        console.error("workspace.load failed", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Lecture impossible : ${cause?.message ?? (error as Error).message}`,
+        });
+      }
       if (!saved) return null;
       try { return JSON.parse(saved) as unknown; }
       catch { throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "تعذر قراءة بيانات مساحة العمل." }); }
