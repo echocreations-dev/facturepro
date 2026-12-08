@@ -244,8 +244,22 @@ var _client = null;
 function createDb() {
   const url = ENV.databaseUrl;
   if (!url) return null;
-  _client = postgres(url, { prepare: false, max: 5, idle_timeout: 20 });
+  const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])/i.test(safeHostname(url));
+  const sslDisabled = /[?&]sslmode=disable/i.test(url);
+  _client = postgres(url, {
+    prepare: false,
+    max: 5,
+    idle_timeout: 20,
+    ...isLocal || sslDisabled ? {} : { ssl: "require" }
+  });
   return drizzle(_client);
+}
+function safeHostname(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
 }
 function getDb() {
   if (!_db) _db = createDb();

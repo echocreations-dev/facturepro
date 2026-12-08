@@ -14,8 +14,26 @@ function createDb(): Db | null {
   if (!url) return null;
   // Supabase's connection pooler (pgbouncer) does not support prepared
   // statements, so they are disabled. `max: 5` keeps serverless instances light.
-  _client = postgres(url, { prepare: false, max: 5, idle_timeout: 20 });
+  // Supabase also rejects plain TCP ("SSL connection is required"), so TLS is
+  // requested explicitly unless the target is a local database or already says
+  // otherwise.
+  const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])/i.test(safeHostname(url));
+  const sslDisabled = /[?&]sslmode=disable/i.test(url);
+  _client = postgres(url, {
+    prepare: false,
+    max: 5,
+    idle_timeout: 20,
+    ...(isLocal || sslDisabled ? {} : { ssl: "require" as const }),
+  });
   return drizzle(_client);
+}
+
+function safeHostname(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
 }
 
 export function getDb(): Db {
